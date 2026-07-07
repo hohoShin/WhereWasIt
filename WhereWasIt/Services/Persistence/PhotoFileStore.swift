@@ -38,9 +38,30 @@ struct PhotoFileStore {
 
     /// 상대 경로로부터 이미지 로드
     static func loadImage(relativePath: String) -> UIImage? {
-        let fileURL = documentsURL.appendingPathComponent(relativePath)
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+        guard let data = loadData(relativePath: relativePath) else { return nil }
         return UIImage(data: data)
+    }
+
+    /// 상대 경로로부터 원본 데이터 로드 (동기화 업로드용)
+    static func loadData(relativePath: String) -> Data? {
+        try? Data(contentsOf: documentsURL.appendingPathComponent(relativePath))
+    }
+
+    /// 상대 경로에 파일 존재 여부
+    static func exists(relativePath: String) -> Bool {
+        FileManager.default.fileExists(
+            atPath: documentsURL.appendingPathComponent(relativePath).path
+        )
+    }
+
+    /// 지정된 상대 경로 그대로 데이터 기록 (동기화 다운로드용 — 경로를 원격과 일치시킴)
+    static func write(data: Data, relativePath: String) throws {
+        let fileURL = documentsURL.appendingPathComponent(relativePath)
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try data.write(to: fileURL, options: .atomic)
     }
 
     /// 상대 경로 파일 삭제 (없으면 무시)

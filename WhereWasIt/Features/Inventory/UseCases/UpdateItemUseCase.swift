@@ -46,6 +46,8 @@ struct UpdateItemUseCase {
         item.tags = input.tags
         item.purchasedAt = input.purchasedAt
         item.price = input.price
+        item.updatedAt = .now
+        item.needsSync = true
 
         try repository.saveChanges()
     }

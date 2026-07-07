@@ -8,13 +8,20 @@ final class PersistenceController {
 
     let container: ModelContainer
 
-    /// mainContext 기반 Repository (View/ViewModel에 주입)
-    lazy var repository: InventoryRepository = SwiftDataInventoryRepository(
+    private lazy var concreteRepository = SwiftDataInventoryRepository(
         context: container.mainContext
     )
 
+    /// mainContext 기반 Repository (View/ViewModel에 주입)
+    lazy var repository: InventoryRepository = concreteRepository
+
+    /// 로컬 변경 발생 시 호출될 콜백 연결 (SyncEngine의 debounce push 트리거)
+    func attachSyncTrigger(_ trigger: @escaping () -> Void) {
+        concreteRepository.onLocalChange = trigger
+    }
+
     init(inMemory: Bool = false) {
-        let schema = Schema([Item.self, Location.self, Container.self])
+        let schema = Schema([Item.self, Location.self, Container.self, PendingDeletion.self])
         let configuration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: inMemory
@@ -24,6 +31,9 @@ final class PersistenceController {
         } catch {
             fatalError("ModelContainer 초기화 실패: \(error)")
         }
+        // Repository의 명시적 save만이 유일한 커밋 경로가 되도록 autosave 비활성화
+        // → 저장 실패 시 rollback으로 "로컬 커밋 성공분만 동기화" 보장이 유지됨
+        container.mainContext.autosaveEnabled = false
     }
 
     /// SwiftUI Preview용 인메모리 컨테이너
@@ -48,6 +58,8 @@ final class PersistenceController {
             tags: ["공구", "수리"]
         )
         context.insert(item)
+        // autosave가 꺼져 있으므로 프리뷰 데이터도 명시적으로 저장
+        try? context.save()
 
         return controller
     }

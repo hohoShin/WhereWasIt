@@ -14,5 +14,8 @@ DerivedData/
 # macOS
 .DS_Store
 
+# Supabase 접속 정보 (SupabaseConfig.example.plist 복사해서 생성)
+WhereWasIt/Resources/SupabaseConfig.plist
+
 # OMC
 .omc/

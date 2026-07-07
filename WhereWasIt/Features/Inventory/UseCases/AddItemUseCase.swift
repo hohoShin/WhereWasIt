@@ -54,7 +54,15 @@ struct AddItemUseCase {
             purchasedAt: input.purchasedAt,
             price: input.price
         )
-        try repository.addItem(item)
+        do {
+            try repository.addItem(item)
+        } catch {
+            // DB 저장 실패 시 먼저 기록한 사진 파일도 정리 (로컬 일관성 유지)
+            if let photoPath {
+                PhotoFileStore.delete(relativePath: photoPath)
+            }
+            throw error
+        }
         return item
     }
 }
