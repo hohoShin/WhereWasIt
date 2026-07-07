@@ -1,0 +1,139 @@
+import SwiftUI
+
+/// 물건 상세 — 위치 경로, 사진, 메타 정보
+struct ItemDetailView: View {
+    private let repository: InventoryRepository
+    let item: Item
+    var onChanged: () -> Void = {}
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingEditSheet = false
+    @State private var showingDeleteConfirm = false
+
+    init(repository: InventoryRepository, item: Item, onChanged: @escaping () -> Void = {}) {
+        self.repository = repository
+        self.item = item
+        self.onChanged = onChanged
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                photo
+
+                // 위치 경로 (예: 거실 > TV장 왼쪽 서랍)
+                Label(item.locationPath, systemImage: "mappin.and.ellipse")
+                    .font(.headline)
+                    .foregroundStyle(AppColors.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cardStyle()
+
+                infoSection
+            }
+            .padding(AppSpacing.lg)
+        }
+        .background(AppColors.groupedBackground)
+        .navigationTitle(item.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        showingEditSheet = true
+                    } label: {
+                        Label(AppStrings.edit, systemImage: "pencil")
+                    }
+                    Button(role: .destructive) {
+                        showingDeleteConfirm = true
+                    } label: {
+                        Label(AppStrings.delete, systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+        }
+        .sheet(isPresented: $showingEditSheet) {
+            ItemEditView(repository: repository, item: item) {
+                onChanged()
+            }
+        }
+        .confirmationDialog(
+            "'\(item.name)' 물건을 삭제할까요?",
+            isPresented: $showingDeleteConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(AppStrings.delete, role: .destructive) {
+                deleteItem()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var photo: some View {
+        if let photoPath = item.photoPath,
+           let image = PhotoFileStore.loadImage(relativePath: photoPath) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: AppSpacing.photoPreviewHeight)
+                .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadius))
+        }
+    }
+
+    private var infoSection: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            if let category = item.category {
+                infoRow(label: AppStrings.itemCategory, value: category)
+            }
+            if !item.tags.isEmpty {
+                infoRow(
+                    label: AppStrings.itemTags,
+                    value: item.tags.map { "#\($0)" }.joined(separator: " ")
+                )
+            }
+            if let description = item.itemDescription, !description.isEmpty {
+                infoRow(label: AppStrings.itemDescription, value: description)
+            }
+            if let purchasedAt = item.purchasedAt {
+                infoRow(
+                    label: AppStrings.itemPurchasedAt,
+                    value: purchasedAt.formatted(date: .abbreviated, time: .omitted)
+                )
+            }
+            if let price = item.price {
+                infoRow(
+                    label: AppStrings.itemPrice,
+                    value: price.formatted(.currency(code: "KRW"))
+                )
+            }
+            infoRow(
+                label: "등록일",
+                value: item.createdAt.formatted(date: .abbreviated, time: .omitted)
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+
+    private func infoRow(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(AppColors.secondaryText)
+            Text(value)
+                .font(.body)
+        }
+    }
+
+    private func deleteItem() {
+        do {
+            try DeleteItemUseCase(repository: repository).execute(item: item)
+            onChanged()
+            dismiss()
+        } catch {
+            AppLogger.ui.error("물건 삭제 실패: \(error.localizedDescription)")
+        }
+    }
+}

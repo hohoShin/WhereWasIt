@@ -1,0 +1,52 @@
+import Foundation
+import SwiftData
+
+@Model
+final class Item {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    var itemDescription: String?
+    var photoPath: String?
+    var category: String?
+    var tags: [String]
+    var purchasedAt: Date?
+    var price: Double?
+    var createdAt: Date
+
+    var location: Location?
+    var container: Container?
+
+    init(
+        name: String,
+        location: Location,
+        container: Container? = nil,
+        itemDescription: String? = nil,
+        photoPath: String? = nil,
+        category: String? = nil,
+        tags: [String] = [],
+        purchasedAt: Date? = nil,
+        price: Double? = nil
+    ) {
+        self.id = UUID()
+        self.name = name
+        self.location = location
+        self.container = container
+        self.itemDescription = itemDescription
+        self.photoPath = photoPath
+        self.category = category
+        self.tags = tags
+        self.purchasedAt = purchasedAt
+        self.price = price
+        self.createdAt = .now
+    }
+}
+
+extension Item {
+    /// 위치 경로 문자열 (예: "거실 > TV장 > 왼쪽 서랍" 형태 중 Location > Container 2단)
+    var locationPath: String {
+        var parts: [String] = []
+        if let location { parts.append(location.name) }
+        if let container { parts.append(container.name) }
+        return parts.isEmpty ? AppStrings.noLocation : parts.joined(separator: " > ")
+    }
+}
