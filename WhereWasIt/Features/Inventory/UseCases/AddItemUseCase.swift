@@ -30,7 +30,7 @@ struct AddItemUseCase {
     }
 
     @discardableResult
-    func execute(_ input: Input) throws -> Item {
+    func execute(_ input: Input) async throws -> Item {
         guard Validators.isValidName(input.name) else {
             throw AddItemError.nameRequired
         }
@@ -40,7 +40,7 @@ struct AddItemUseCase {
 
         var photoPath: String?
         if let photoData = input.photoData {
-            photoPath = try PhotoFileStore.save(imageData: photoData)
+            photoPath = try await PhotoFileStore.saveInBackground(imageData: photoData)
         }
 
         let item = Item(
@@ -54,7 +54,15 @@ struct AddItemUseCase {
             purchasedAt: input.purchasedAt,
             price: input.price
         )
-        try repository.addItem(item)
+        do {
+            try repository.addItem(item)
+        } catch {
+            // 저장 실패 시 방금 기록한 사진 파일이 고아로 남지 않도록 정리
+            if let photoPath {
+                PhotoFileStore.delete(relativePath: photoPath)
+            }
+            throw error
+        }
         return item
     }
 }

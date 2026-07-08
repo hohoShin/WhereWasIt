@@ -1,9 +1,13 @@
 import SwiftUI
+import SwiftData
 
 /// 위치 관리 — 추가/이름 수정/삭제, 수납공간으로 이동
 struct LocationListView: View {
     private let repository: InventoryRepository
     @State private var viewModel: LocationViewModel
+
+    // 목록/물건 갯수는 @Query로 구독해 context 저장 시 즉시 갱신되도록 한다.
+    @Query(sort: \Location.createdAt, order: .forward) private var locations: [Location]
 
     @State private var showingAddAlert = false
     @State private var renameTarget: Location?
@@ -18,7 +22,7 @@ struct LocationListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.locations.isEmpty {
+                if locations.isEmpty {
                     EmptyStateView(
                         systemImage: "map",
                         title: AppStrings.emptyLocationsTitle,
@@ -40,7 +44,6 @@ struct LocationListView: View {
                     .accessibilityLabel(AppStrings.newLocation)
                 }
             }
-            .onAppear { viewModel.load() }
             // 추가
             .alert(AppStrings.newLocation, isPresented: $showingAddAlert) {
                 TextField(AppStrings.locationNamePlaceholder, text: $nameInput)
@@ -83,7 +86,7 @@ struct LocationListView: View {
 
     private var locationList: some View {
         List {
-            ForEach(viewModel.locations) { location in
+            ForEach(locations) { location in
                 NavigationLink {
                     ContainerListView(repository: repository, location: location)
                 } label: {

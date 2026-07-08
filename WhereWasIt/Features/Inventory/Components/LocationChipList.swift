@@ -3,20 +3,21 @@ import SwiftUI
 /// 위치 필터 칩 가로 스크롤 리스트
 struct LocationChipList: View {
     let locations: [Location]
-    @Binding var selectedLocation: Location?
+    // Location 객체 대신 ID를 보관 — 선택된 위치가 삭제돼도 파기된 @Model 참조로 인한 크래시가 없다.
+    @Binding var selectedLocationID: UUID?
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppSpacing.sm) {
-                chip(title: "전체", isSelected: selectedLocation == nil) {
-                    selectedLocation = nil
+                chip(title: "전체", isSelected: selectedLocationID == nil) {
+                    selectedLocationID = nil
                 }
                 ForEach(locations) { location in
                     chip(
                         title: location.name,
-                        isSelected: selectedLocation?.id == location.id
+                        isSelected: selectedLocationID == location.id
                     ) {
-                        selectedLocation = location
+                        selectedLocationID = location.id
                     }
                 }
             }
