@@ -88,7 +88,7 @@ struct LocationListView: View {
         List {
             ForEach(locations) { location in
                 NavigationLink {
-                    ContainerListView(repository: repository, location: location)
+                    LocationDetailView(repository: repository, location: location)
                 } label: {
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         Text(location.name)
