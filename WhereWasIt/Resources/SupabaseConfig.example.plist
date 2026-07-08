@@ -4,7 +4,9 @@
 <dict>
 	<key>SUPABASE_URL</key>
 	<string>https://YOUR-PROJECT-REF.supabase.co</string>
+	<!-- Publishable key (sb_publishable_...) 또는 legacy anon key.
+	     sb_secret_ 키(service_role 후신)는 절대 넣지 말 것 -->
 	<key>SUPABASE_ANON_KEY</key>
-	<string>YOUR-ANON-KEY</string>
+	<string>YOUR-PUBLISHABLE-KEY</string>
 </dict>
 </plist>

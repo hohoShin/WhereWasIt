@@ -44,7 +44,7 @@ Views (SwiftUI)
 1. **Supabase 프로젝트 생성** — [supabase.com](https://supabase.com) 에서 새 프로젝트 생성
 2. **스키마 적용** — SQL Editor에 [supabase/migrations/20260707000001_initial_sync_schema.sql](supabase/migrations/20260707000001_initial_sync_schema.sql) 내용 붙여넣고 실행
 3. **Apple 로그인 설정** — Dashboard > Authentication > Providers > Apple 활성화, 앱 Bundle ID(`com.whshin.wherewasit`) 등록. Xcode에서는 Signing & Capabilities에 "Sign in with Apple" 추가 (유료 개발자 계정 필요)
-4. **접속 정보 파일 생성** — `WhereWasIt/Resources/SupabaseConfig.example.plist`를 같은 폴더에 `SupabaseConfig.plist`로 복사하고 Dashboard > Settings > API의 URL/anon key 입력 (git에 커밋되지 않음)
+4. **접속 정보 파일 생성** — `WhereWasIt/Resources/SupabaseConfig.example.plist`를 같은 폴더에 `SupabaseConfig.plist`로 복사하고 Dashboard > Settings > API Keys의 URL과 **Publishable key**(`sb_publishable_...`, legacy anon key도 가능) 입력 (git에 커밋되지 않음). `sb_secret_` 키는 절대 사용 금지
 5. `xcodegen generate` 재실행 후 빌드 → 설정 탭에서 Apple로 로그인
 
 동기화 동작: 오프라인 우선(SwiftData가 원본) · 로컬 저장 성공분만 push · `updated_at` 커서 pull · 충돌은 최신 수정 승리(LWW) · 삭제는 soft delete로 전파 · 사진은 Storage `item-photos` 버킷.
