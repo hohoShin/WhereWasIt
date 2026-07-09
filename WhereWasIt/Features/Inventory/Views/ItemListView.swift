@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// 물건 목록 — 검색 + 필터 + 정렬
 struct ItemListView: View {
@@ -6,18 +7,32 @@ struct ItemListView: View {
     @State private var viewModel: ItemListViewModel
     @State private var showingAddSheet = false
 
+    // 목록/위치는 @Query로 구독 — context 저장 시 즉시 갱신되고, 탭 간 변경도 라이브로 반영된다.
+    @Query(sort: [SortDescriptor(\Item.createdAt, order: .reverse)]) private var allItems: [Item]
+    @Query(sort: \Location.createdAt, order: .forward) private var allLocations: [Location]
+
     init(repository: InventoryRepository) {
         self.repository = repository
         _viewModel = State(initialValue: ItemListViewModel(repository: repository))
+    }
+
+    /// 현재 필터/검색/정렬을 적용한 표시용 목록
+    private var items: [Item] {
+        ItemFilter.apply(allItems, query: viewModel.query)
+    }
+
+    /// 등록된 물건에서 파생한 카테고리 목록 (필터 메뉴용)
+    private var categories: [String] {
+        Set(allItems.compactMap(\.category)).sorted()
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 LocationChipList(
-                    locations: viewModel.locations,
-                    selectedLocation: Binding(
-                        get: { viewModel.selectedLocation },
+                    locations: allLocations,
+                    selectedLocationID: Binding(
+                        get: { viewModel.selectedLocationID },
                         set: { viewModel.setLocation($0) }
                     )
                 )
@@ -46,16 +61,11 @@ struct ItemListView: View {
                 }
             }
             .navigationDestination(for: Item.self) { item in
-                ItemDetailView(repository: repository, item: item) {
-                    viewModel.load()
-                }
+                ItemDetailView(repository: repository, item: item)
             }
             .sheet(isPresented: $showingAddSheet) {
-                ItemEditView(repository: repository) {
-                    viewModel.load()
-                }
+                ItemEditView(repository: repository)
             }
-            .onAppear { viewModel.load() }
             .alert(
                 viewModel.errorMessage ?? "",
                 isPresented: Binding(
@@ -70,7 +80,7 @@ struct ItemListView: View {
 
     @ViewBuilder
     private var content: some View {
-        if viewModel.items.isEmpty {
+        if items.isEmpty {
             if viewModel.isSearching || viewModel.hasActiveFilter {
                 EmptyStateView(
                     systemImage: "magnifyingglass",
@@ -86,7 +96,7 @@ struct ItemListView: View {
             }
         } else {
             List {
-                ForEach(viewModel.items) { item in
+                ForEach(items) { item in
                     NavigationLink(value: item) {
                         ItemCard(item: item)
                     }
@@ -113,12 +123,12 @@ struct ItemListView: View {
                 Text(AppStrings.sortName).tag(ItemQuery.Sort.nameAscending)
             }
 
-            if !viewModel.categories.isEmpty {
+            if !categories.isEmpty {
                 Menu(AppStrings.itemCategory) {
                     Button(AppStrings.allCategories) {
                         viewModel.setCategory(nil)
                     }
-                    ForEach(viewModel.categories, id: \.self) { category in
+                    ForEach(categories, id: \.self) { category in
                         Button {
                             viewModel.setCategory(category)
                         } label: {

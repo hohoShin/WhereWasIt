@@ -36,6 +36,13 @@ struct PhotoFileStore {
         return "\(directoryName)/\(fileName)"
     }
 
+    /// JPEG 재인코딩 + 디스크 쓰기를 백그라운드에서 수행 (메인 스레드 UI 끊김 방지)
+    static func saveInBackground(imageData: Data) async throws -> String {
+        try await Task.detached(priority: .userInitiated) {
+            try save(imageData: imageData)
+        }.value
+    }
+
     /// 상대 경로로부터 이미지 로드
     static func loadImage(relativePath: String) -> UIImage? {
         let fileURL = documentsURL.appendingPathComponent(relativePath)

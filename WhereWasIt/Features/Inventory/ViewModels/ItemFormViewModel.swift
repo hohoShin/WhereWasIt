@@ -91,7 +91,7 @@ final class ItemFormViewModel {
     }
 
     /// 저장 성공 시 true 반환
-    func save() -> Bool {
+    func save() async -> Bool {
         let tags = Validators.parseTags(tagsText)
         let price = Double(priceText.replacingOccurrences(of: ",", with: ""))
         let purchased: Date? = hasPurchaseDate ? purchasedAt : nil
@@ -99,7 +99,7 @@ final class ItemFormViewModel {
 
         do {
             if let editingItem {
-                try updateItem.execute(item: editingItem, input: .init(
+                try await updateItem.execute(item: editingItem, input: .init(
                     name: name,
                     location: selectedLocation,
                     container: selectedContainer,
@@ -112,7 +112,7 @@ final class ItemFormViewModel {
                     price: price
                 ))
             } else {
-                try addItem.execute(.init(
+                try await addItem.execute(.init(
                     name: name,
                     location: selectedLocation,
                     container: selectedContainer,
