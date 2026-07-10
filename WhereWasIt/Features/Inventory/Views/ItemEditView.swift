@@ -81,9 +81,11 @@ struct ItemEditView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(AppStrings.save) {
-                        if viewModel.save() {
-                            onSaved()
-                            dismiss()
+                        Task {
+                            if await viewModel.save() {
+                                onSaved()
+                                dismiss()
+                            }
                         }
                     }
                     .disabled(!viewModel.canSave)

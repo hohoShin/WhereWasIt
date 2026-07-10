@@ -27,62 +27,9 @@ final class SwiftDataInventoryRepository: InventoryRepository {
     // MARK: - Item
 
     func fetchItems(query: ItemQuery) throws -> [Item] {
-        var descriptor = FetchDescriptor<Item>()
-
-        // 텍스트 검색: 이름/메모는 #Predicate로 처리
-        // (옵셔널 체이닝 대신 ?? "" 사용 — 일부 iOS 17.x에서 옵셔널 체이닝 predicate가
-        //  런타임 unsupported predicate 오류를 던지는 사례 회피)
-        let text = query.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty {
-            descriptor.predicate = #Predicate<Item> { item in
-                item.name.localizedStandardContains(text)
-                    || (item.itemDescription ?? "").localizedStandardContains(text)
-            }
-        }
-
-        switch query.sort {
-        case .recentFirst:
-            descriptor.sortBy = [SortDescriptor(\Item.createdAt, order: .reverse)]
-        case .nameAscending:
-            descriptor.sortBy = [SortDescriptor(\Item.name, order: .forward)]
-        }
-
-        var items = try context.fetch(descriptor)
-
-        // 태그 검색: SwiftData #Predicate가 [String] 컬렉션 검색을 안정적으로
-        // 지원하지 않으므로 텍스트 검색 결과에 태그 일치 항목을 합집합으로 추가
-        if !text.isEmpty {
-            let all = try context.fetch(FetchDescriptor<Item>())
-            let tagMatched = all.filter { item in
-                item.tags.contains { $0.localizedStandardContains(text) }
-            }
-            let existingIDs = Set(items.map(\.id))
-            items.append(contentsOf: tagMatched.filter { !existingIDs.contains($0.id) })
-        }
-
-        // 관계/카테고리/태그 필터는 메모리에서 적용
-        if let locationID = query.locationID {
-            items = items.filter { $0.location?.id == locationID }
-        }
-        if let containerID = query.containerID {
-            items = items.filter { $0.container?.id == containerID }
-        }
-        if let category = query.category {
-            items = items.filter { $0.category == category }
-        }
-        if let tag = query.tag {
-            items = items.filter { $0.tags.contains(tag) }
-        }
-
-        // 태그 일치 항목이 뒤에 합쳐지므로 최종 결과에 정렬을 다시 적용
-        switch query.sort {
-        case .recentFirst:
-            items.sort { $0.createdAt > $1.createdAt }
-        case .nameAscending:
-            items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        }
-
-        return items
+        // 전체 조회 후 공용 필터 적용 (View의 @Query 경로와 동일 규칙 공유)
+        let items = try context.fetch(FetchDescriptor<Item>())
+        return ItemFilter.apply(items, query: query)
     }
 
     func addItem(_ item: Item) throws {

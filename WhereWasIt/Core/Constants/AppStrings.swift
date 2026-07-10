@@ -49,6 +49,8 @@ enum AppStrings {
     static let selectLocation = "위치 선택"
     static let selectContainer = "수납공간 선택"
     static let newLocation = "위치 추가"
+    static let editLocation = "위치 수정"
+    static let locationName = "위치 이름"
     static let newContainer = "수납공간 추가"
     static let locationNamePlaceholder = "예: 거실, 안방, 주방"
     static let containerNamePlaceholder = "예: TV장 서랍1, 침대 밑 박스"

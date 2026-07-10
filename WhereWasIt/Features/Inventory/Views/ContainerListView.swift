@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// 특정 위치의 수납공간 관리
 struct ContainerListView: View {
@@ -8,13 +9,21 @@ struct ContainerListView: View {
     @State private var renameTarget: Container?
     @State private var nameInput = ""
 
+    // 수납공간 목록/물건 갯수는 @Query로 구독해 context 저장 시 즉시 갱신되도록 한다.
+    // (관계 옵셔널 체이닝 predicate의 iOS 17.x 이슈 회피를 위해 전체 조회 후 메모리 필터)
+    @Query(sort: \Container.createdAt, order: .forward) private var allContainers: [Container]
+
+    private var containers: [Container] {
+        allContainers.filter { $0.location?.id == viewModel.location.id }
+    }
+
     init(repository: InventoryRepository, location: Location) {
         _viewModel = State(initialValue: ContainerViewModel(repository: repository, location: location))
     }
 
     var body: some View {
         Group {
-            if viewModel.containers.isEmpty {
+            if containers.isEmpty {
                 EmptyStateView(
                     systemImage: "archivebox",
                     title: AppStrings.emptyContainersTitle,
@@ -37,7 +46,6 @@ struct ContainerListView: View {
                 .accessibilityLabel(AppStrings.newContainer)
             }
         }
-        .onAppear { viewModel.load() }
         // 추가
         .alert(AppStrings.newContainer, isPresented: $showingAddAlert) {
             TextField(AppStrings.containerNamePlaceholder, text: $nameInput)
@@ -64,7 +72,7 @@ struct ContainerListView: View {
 
     private var containerList: some View {
         List {
-            ForEach(viewModel.containers) { container in
+            ForEach(containers) { container in
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(container.name)
                         .font(.headline)
