@@ -13,6 +13,10 @@ final class Item {
     var price: Double?
     var createdAt: Date
 
+    // 동기화 메타 (v1.2) — 기본값이 있어 lightweight migration으로 추가됨
+    var updatedAt: Date = Date.now
+    var needsSync: Bool = true
+
     var location: Location?
     var container: Container?
 
@@ -38,6 +42,8 @@ final class Item {
         self.purchasedAt = purchasedAt
         self.price = price
         self.createdAt = .now
+        self.updatedAt = .now
+        self.needsSync = true
     }
 }
 

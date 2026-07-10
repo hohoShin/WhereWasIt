@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// 앱 진입점 — 물건 / 위치 탭
+/// 앱 진입점 — 물건 / 위치 / 설정 탭
 struct InventoryHomeView: View {
     let repository: InventoryRepository
+    let authService: AuthService
+    let syncEngine: SyncEngine
 
     var body: some View {
         TabView {
@@ -15,6 +17,11 @@ struct InventoryHomeView: View {
                 .tabItem {
                     Label(AppStrings.tabLocations, systemImage: "map.fill")
                 }
+
+            SettingsView(authService: authService, syncEngine: syncEngine)
+                .tabItem {
+                    Label(AppStrings.tabSettings, systemImage: "gearshape.fill")
+                }
         }
         .tint(AppColors.accent)
     }
@@ -22,6 +29,16 @@ struct InventoryHomeView: View {
 
 #Preview {
     let persistence = PersistenceController.preview()
-    return InventoryHomeView(repository: persistence.repository)
-        .modelContainer(persistence.container)
+    let authService = AuthService(client: nil)
+    let syncEngine = SyncEngine(
+        context: persistence.container.mainContext,
+        auth: authService,
+        client: nil
+    )
+    return InventoryHomeView(
+        repository: persistence.repository,
+        authService: authService,
+        syncEngine: syncEngine
+    )
+    .modelContainer(persistence.container)
 }

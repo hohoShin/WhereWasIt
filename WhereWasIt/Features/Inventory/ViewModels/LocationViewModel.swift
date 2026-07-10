@@ -43,6 +43,8 @@ final class LocationViewModel {
             return
         }
         location.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        location.updatedAt = .now
+        location.needsSync = true
         do {
             try repository.saveChanges()
             load()

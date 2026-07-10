@@ -7,6 +7,10 @@ final class Container {
     var name: String
     var createdAt: Date
 
+    // 동기화 메타 (v1.2) — 기본값이 있어 lightweight migration으로 추가됨
+    var updatedAt: Date = Date.now
+    var needsSync: Bool = true
+
     var location: Location?
 
     @Relationship(deleteRule: .nullify, inverse: \Item.container)
@@ -17,5 +21,7 @@ final class Container {
         self.name = name
         self.createdAt = .now
         self.location = location
+        self.updatedAt = .now
+        self.needsSync = true
     }
 }

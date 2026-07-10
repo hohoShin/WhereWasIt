@@ -14,6 +14,19 @@ enum AppStrings {
     // 탭
     static let tabItems = "물건"
     static let tabLocations = "위치"
+    static let tabSettings = "설정"
+
+    // 동기화 / 계정
+    static let syncSection = "동기화"
+    static let accountSection = "계정"
+    static let signOut = "로그아웃"
+    static let syncNow = "지금 동기화"
+    static let syncing = "동기화 중..."
+    static let lastSynced = "마지막 동기화"
+    static let lastSyncedNever = "아직 없음"
+    static let syncSignedOutMessage = "Apple로 로그인하면 기기 간 동기화가 활성화됩니다. 로그인하지 않아도 이 기기에는 모든 데이터가 저장됩니다."
+    static let syncNotConfigured = "동기화 서버가 설정되지 않아 로컬 저장만 사용 중입니다. 설정 방법은 README를 참고하세요."
+    static let authCredentialError = "Apple 인증 정보를 읽지 못했습니다. 다시 시도해 주세요."
 
     // Item
     static let itemName = "이름"

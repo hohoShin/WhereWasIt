@@ -46,6 +46,8 @@ final class ContainerViewModel {
             return
         }
         container.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        container.updatedAt = .now
+        container.needsSync = true
         do {
             try repository.saveChanges()
             load()
