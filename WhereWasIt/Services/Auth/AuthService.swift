@@ -14,6 +14,8 @@ final class AuthService {
 
     private(set) var userID: UUID?
     private(set) var userEmail: String?
+    /// 로그인 수단 (apple / kakao / email 등) — Supabase app_metadata.provider
+    private(set) var provider: String?
     var errorMessage: String?
 
     /// SupabaseConfig.plist가 있어 동기화 기능 사용 가능 여부
@@ -24,9 +26,15 @@ final class AuthService {
         self.client = client
         // SDK가 Keychain에 보관한 기존 세션 복원 (자동 갱신은 AuthClient가 처리)
         if let session = client?.auth.currentSession {
-            userID = session.user.id
-            userEmail = session.user.email
+            updateUser(from: session.user)
         }
+    }
+
+    /// 세션 사용자 정보를 반영 (로그인 수단 포함)
+    private func updateUser(from user: User) {
+        userID = user.id
+        userEmail = user.email
+        provider = user.appMetadata["provider"]?.stringValue
     }
 
     /// SignInWithAppleButton의 request 구성 단계에서 호출
@@ -57,14 +65,67 @@ final class AuthService {
                     nonce: currentRawNonce
                 )
             )
-            userID = session.user.id
-            userEmail = session.user.email
+            updateUser(from: session.user)
             errorMessage = nil
         } catch let error as ASAuthorizationError where error.code == .canceled {
             // 사용자가 로그인 시트를 닫음 — 에러 아님
         } catch {
             errorMessage = error.localizedDescription
             AppLogger.ui.error("Apple 로그인 실패: \(error.localizedDescription)")
+        }
+    }
+
+    /// 이메일/비밀번호 로그인 (개발/테스트용 — Apple 엔타이틀먼트 없이 동기화 확인)
+    func signIn(email: String, password: String) async {
+        guard let client else { return }
+        do {
+            let session = try await client.auth.signIn(email: email, password: password)
+            updateUser(from: session.user)
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLogger.ui.error("이메일 로그인 실패: \(error.localizedDescription)")
+        }
+    }
+
+    /// 이메일/비밀번호 회원가입 (개발/테스트용)
+    func signUp(email: String, password: String) async {
+        guard let client else { return }
+        do {
+            let response = try await client.auth.signUp(email: email, password: password)
+            if let session = response.session {
+                // 이메일 확인이 꺼져 있으면 세션이 바로 발급됨
+                updateUser(from: session.user)
+                errorMessage = nil
+            } else {
+                errorMessage = AppStrings.authEmailConfirmationRequired
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLogger.ui.error("이메일 가입 실패: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - 카카오 로그인 (Supabase Kakao OAuth 웹 플로우)
+
+    /// Supabase의 Kakao provider를 통한 OAuth 로그인.
+    /// ASWebAuthenticationSession으로 카카오 로그인 페이지를 열고, 콜백 스킴으로 복귀해 세션을 받는다.
+    func signInWithKakao() async {
+        guard let client else { return }
+        do {
+            // 카카오 스코프는 Supabase(GoTrue)가 account_email/profile_image/profile_nickname을
+            // 기본 요청하며 클라이언트에서 줄일 수 없다 → Kakao 콘솔 동의항목으로 관리
+            let session = try await client.auth.signInWithOAuth(
+                provider: .kakao,
+                redirectTo: URL(string: "wherewasit://login-callback")
+            )
+            updateUser(from: session.user)
+            errorMessage = nil
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            // 사용자가 로그인 창을 닫음 — 에러 아님
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLogger.ui.error("카카오 로그인 실패: \(error.localizedDescription)")
         }
     }
 
@@ -78,6 +139,7 @@ final class AuthService {
         }
         userID = nil
         userEmail = nil
+        provider = nil
     }
 
     // MARK: - Nonce 헬퍼
