@@ -6,6 +6,9 @@ struct SettingsView: View {
     let authService: AuthService
     let syncEngine: SyncEngine
 
+    @State private var email = ""
+    @State private var password = ""
+
     var body: some View {
         NavigationStack {
             Form {
@@ -35,6 +38,7 @@ struct SettingsView: View {
         }
     }
 
+    @ViewBuilder
     private var signedOutSection: some View {
         Section(AppStrings.syncSection) {
             Text(AppStrings.syncSignedOutMessage)
@@ -54,12 +58,66 @@ struct SettingsView: View {
             .frame(height: 44)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+
+            // 카카오 로그인 (네이티브)
+            Button {
+                Task { await signInThenSync { await authService.signInWithKakao() } }
+            } label: {
+                Text(AppStrings.authKakaoSignIn)
+                    .fontWeight(.medium)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(red: 0.99, green: 0.89, blue: 0.0))
+            .foregroundStyle(.black)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        }
+
+        // 개발/테스트용 이메일 로그인 (시뮬레이터에서 Apple 없이 동기화 확인)
+        Section {
+            TextField(AppStrings.authEmail, text: $email)
+                .textInputAutocapitalization(.never)
+                .keyboardType(.emailAddress)
+                .autocorrectionDisabled()
+            SecureField(AppStrings.authPassword, text: $password)
+            HStack {
+                Button(AppStrings.authSignIn) {
+                    Task { await signInThenSync { await authService.signIn(email: email, password: password) } }
+                }
+                .disabled(email.isEmpty || password.isEmpty)
+                Spacer()
+                Button(AppStrings.authSignUp) {
+                    Task { await signInThenSync { await authService.signUp(email: email, password: password) } }
+                }
+                .disabled(email.isEmpty || password.isEmpty)
+            }
+        } footer: {
+            Text(AppStrings.authEmailSectionFooter)
+        }
+    }
+
+    /// 인증 액션 실행 후 로그인됐으면 즉시 동기화
+    private func signInThenSync(_ action: () async -> Void) async {
+        await action()
+        if authService.isSignedIn {
+            await syncEngine.syncNow()
+        }
+    }
+
+    /// 로그인 수단에 맞는 계정 라벨
+    private var providerLabel: String {
+        switch authService.provider {
+        case "kakao": return "카카오"
+        case "apple": return "Apple ID"
+        case "email": return AppStrings.authEmail
+        default: return AppStrings.accountSection
         }
     }
 
     private var accountSection: some View {
         Section(AppStrings.accountSection) {
-            LabeledContent("Apple ID", value: authService.userEmail ?? "로그인됨")
+            LabeledContent(providerLabel, value: authService.userEmail ?? "로그인됨")
 
             Button(AppStrings.signOut, role: .destructive) {
                 Task { await authService.signOut() }

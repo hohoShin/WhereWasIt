@@ -27,6 +27,14 @@ enum AppStrings {
     static let syncSignedOutMessage = "Apple로 로그인하면 기기 간 동기화가 활성화됩니다. 로그인하지 않아도 이 기기에는 모든 데이터가 저장됩니다."
     static let syncNotConfigured = "동기화 서버가 설정되지 않아 로컬 저장만 사용 중입니다. 설정 방법은 README를 참고하세요."
     static let authCredentialError = "Apple 인증 정보를 읽지 못했습니다. 다시 시도해 주세요."
+    // 이메일 로그인 (개발/테스트용)
+    static let authEmail = "이메일"
+    static let authPassword = "비밀번호"
+    static let authSignIn = "로그인"
+    static let authSignUp = "회원가입"
+    static let authKakaoSignIn = "카카오로 로그인"
+    static let authEmailSectionFooter = "개발/테스트용 이메일 로그인. Supabase에서 Email provider를 켜야 합니다."
+    static let authEmailConfirmationRequired = "확인 메일을 보냈습니다. 이메일 인증 후 로그인해 주세요. (Supabase에서 이메일 확인을 끄면 바로 로그인됩니다.)"
 
     // Item
     static let itemName = "이름"
