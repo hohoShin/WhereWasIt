@@ -26,14 +26,16 @@ targets:
         UILaunchScreen:
           UIImageName: LaunchImage
           UIImageRespectsSafeAreaInsets: false
+        # HTTPS(Apple OS 표준 암호화)만 사용 — 수출 규정 면제, App Store Connect 암호화 질문 생략
+        ITSAppUsesNonExemptEncryption: false
     dependencies:
       - package: Supabase
         product: Supabase
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.whshin.wherewasit
-        MARKETING_VERSION: 1.0.0
-        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.1.0
+        CURRENT_PROJECT_VERSION: 2
         SWIFT_VERSION: 5.9
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_CFBundleDisplayName: WhereWasIt
