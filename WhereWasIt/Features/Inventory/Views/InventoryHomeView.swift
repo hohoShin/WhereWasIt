@@ -5,6 +5,7 @@ struct InventoryHomeView: View {
     let repository: InventoryRepository
     let authService: AuthService
     let syncEngine: SyncEngine
+    let notificationScheduler: NotificationScheduler
 
     /// 첫 실행 시에만 온보딩 가이드 표시 (닫으면 true로 고정)
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
@@ -21,7 +22,11 @@ struct InventoryHomeView: View {
                     Label(AppStrings.tabLocations, systemImage: "map.fill")
                 }
 
-            SettingsView(authService: authService, syncEngine: syncEngine)
+            SettingsView(
+                authService: authService,
+                syncEngine: syncEngine,
+                notificationScheduler: notificationScheduler
+            )
                 .tabItem {
                     Label(AppStrings.tabSettings, systemImage: "gearshape.fill")
                 }
@@ -46,10 +51,12 @@ struct InventoryHomeView: View {
         auth: authService,
         client: nil
     )
+    let notificationScheduler = NotificationScheduler(context: persistence.container.mainContext)
     return InventoryHomeView(
         repository: persistence.repository,
         authService: authService,
-        syncEngine: syncEngine
+        syncEngine: syncEngine,
+        notificationScheduler: notificationScheduler
     )
     .modelContainer(persistence.container)
 }

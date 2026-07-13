@@ -102,6 +102,12 @@ struct ItemDetailView: View {
                     value: purchasedAt.koreanDate
                 )
             }
+            if let expiresAt = item.expiresAt {
+                dueDateRow(label: AppStrings.itemExpiresAt, date: expiresAt)
+            }
+            if let warrantyExpiresAt = item.warrantyExpiresAt {
+                dueDateRow(label: AppStrings.itemWarrantyExpiresAt, date: warrantyExpiresAt)
+            }
             if let price = item.price {
                 infoRow(
                     label: AppStrings.itemPrice,
@@ -124,6 +130,26 @@ struct ItemDetailView: View {
                 .foregroundStyle(AppColors.secondaryText)
             Text(value)
                 .font(.body)
+        }
+    }
+
+    /// 유통기한·보증기한 표시 — 날짜 + D-day 뱃지("D-3", "오늘", "만료됨")
+    private func dueDateRow(label: String, date: Date) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(AppColors.secondaryText)
+            HStack(spacing: AppSpacing.sm) {
+                Text(date.koreanDate)
+                    .font(.body)
+                Text(AppStrings.dDayBadge(daysLeft: date.daysFromToday))
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .padding(.horizontal, AppSpacing.sm)
+                    .padding(.vertical, 2)
+                    .background(AppColors.chipBackground)
+                    .clipShape(Capsule())
+            }
         }
     }
 

@@ -72,6 +72,26 @@ struct ItemEditView: View {
                     TextField(AppStrings.itemPrice, text: $viewModel.priceText)
                         .keyboardType(.decimalPad)
                 }
+
+                Section(AppStrings.itemDueSection) {
+                    Toggle(AppStrings.itemExpiresAt, isOn: $viewModel.hasExpiresAt)
+                    if viewModel.hasExpiresAt {
+                        DatePicker(
+                            AppStrings.itemExpiresAt,
+                            selection: $viewModel.expiresAt,
+                            displayedComponents: .date
+                        )
+                    }
+
+                    Toggle(AppStrings.itemWarrantyExpiresAt, isOn: $viewModel.hasWarrantyExpiresAt)
+                    if viewModel.hasWarrantyExpiresAt {
+                        DatePicker(
+                            AppStrings.itemWarrantyExpiresAt,
+                            selection: $viewModel.warrantyExpiresAt,
+                            displayedComponents: .date
+                        )
+                    }
+                }
             }
             .navigationTitle(viewModel.isEditMode ? AppStrings.editItem : AppStrings.newItem)
             .navigationBarTitleDisplayMode(.inline)

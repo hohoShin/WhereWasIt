@@ -18,4 +18,14 @@ extension Date {
     var startOfDayLocal: Date {
         Calendar.current.startOfDay(for: self)
     }
+
+    /// 오늘(로컬 자정) 기준 이 날짜까지 남은 일수 — 음수면 이미 지난 날짜
+    var daysFromToday: Int {
+        let calendar = Calendar.current
+        return calendar.dateComponents(
+            [.day],
+            from: Date.now.startOfDayLocal,
+            to: startOfDayLocal
+        ).day ?? 0
+    }
 }

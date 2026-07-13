@@ -21,6 +21,9 @@ final class SyncEngine {
     /// 동기화 진행 중 들어온 변경 요청 — 현재 사이클 종료 후 한 번 더 실행
     private var pendingResync = false
 
+    /// 동기화 성공 시 호출 — 원격 pull(수정/soft delete)로 알림 재스케줄이 필요할 때 사용
+    var onSyncApplied: (() -> Void)?
+
     private enum DefaultsKey {
         static let lastSyncedAt = "sync.lastSyncedAt"
         static let lastUserID = "sync.lastUserID"
@@ -86,6 +89,7 @@ final class SyncEngine {
 
             lastSyncedAt = .now
             UserDefaults.standard.set(lastSyncedAt, forKey: DefaultsKey.lastSyncedAt)
+            onSyncApplied?()
         } catch {
             lastError = error.localizedDescription
             AppLogger.sync.error("동기화 실패: \(error.localizedDescription)")

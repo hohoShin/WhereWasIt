@@ -46,6 +46,9 @@ enum AppStrings {
     static let itemPurchasedAt = "구매일"
     static let itemPrice = "구매 가격"
     static let itemPhoto = "사진"
+    static let itemDueSection = "기한"
+    static let itemExpiresAt = "유통기한"
+    static let itemWarrantyExpiresAt = "보증기한"
     static let newItem = "물건 등록"
     static let editItem = "물건 수정"
     static let searchPrompt = "이름, 태그, 메모 검색"
@@ -95,4 +98,38 @@ enum AppStrings {
 
     // 기본 카테고리
     static let defaultCategories = ["전자제품", "의류", "서류", "주방용품", "공구", "약/건강", "기타"]
+
+    // MARK: - 알림
+    static let notificationSection = "알림"
+    static let notificationEnable = "만료 임박 알림"
+    static let notificationPresetsTitle = "알림 시점"
+    static let notificationTimeNote = "매일 오전 9시에 발송돼요."
+    static let notificationPermissionDenied = "알림 권한이 꺼져 있어요. 설정에서 알림을 허용해 주세요."
+    static let notificationOpenSettings = "설정 앱 열기"
+
+    /// D-day 뱃지 표기 (예: "D-3", "오늘", "만료됨")
+    static func dDayBadge(daysLeft: Int) -> String {
+        if daysLeft > 0 { return "D-\(daysLeft)" }
+        if daysLeft == 0 { return "오늘" }
+        return "만료됨"
+    }
+
+    /// 알림 프리셋 토글 라벨 (예: "당일 (D-0)", "3일 전 (D-3)")
+    static func notificationPresetLabel(offsetDays: Int) -> String {
+        offsetDays == 0 ? "당일 (D-0)" : "\(offsetDays)일 전 (D-\(offsetDays))"
+    }
+
+    /// 유통기한 알림 본문
+    static func expiryNotificationBody(name: String, daysLeft: Int) -> String {
+        daysLeft == 0
+            ? "[\(name)] 유통기한이 오늘까지예요"
+            : "[\(name)] 유통기한이 \(daysLeft)일 남았어요"
+    }
+
+    /// 보증기한 알림 본문
+    static func warrantyNotificationBody(name: String, daysLeft: Int) -> String {
+        daysLeft == 0
+            ? "[\(name)] 보증기한이 오늘까지예요"
+            : "[\(name)] 보증기한이 \(daysLeft)일 남았어요"
+    }
 }

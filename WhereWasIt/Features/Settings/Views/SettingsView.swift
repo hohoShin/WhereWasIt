@@ -1,10 +1,12 @@
 import SwiftUI
 import AuthenticationServices
+import UIKit
 
 /// 설정 — 계정(Sign in with Apple) + 동기화 상태
 struct SettingsView: View {
     let authService: AuthService
     let syncEngine: SyncEngine
+    let notificationScheduler: NotificationScheduler
 
     @State private var email = ""
     @State private var password = ""
@@ -26,6 +28,8 @@ struct SettingsView: View {
                     syncSection
                 }
 
+                notificationSection
+
                 Section(AppStrings.helpSection) {
                     Button(AppStrings.howToUse) { showingGuide = true }
                 }
@@ -33,6 +37,9 @@ struct SettingsView: View {
             .navigationTitle(AppStrings.tabSettings)
             .sheet(isPresented: $showingGuide) {
                 OnboardingView()
+            }
+            .onAppear {
+                Task { await notificationScheduler.refreshAuthorizationStatus() }
             }
             .alert(
                 authService.errorMessage ?? "",
@@ -162,6 +169,62 @@ struct SettingsView: View {
                 }
             }
             .disabled(syncEngine.isSyncing)
+        }
+    }
+
+    /// 유통기한·보증기한 알림 — 인증 상태와 무관하게 항상 표시
+    private var notificationSection: some View {
+        Section {
+            Toggle(AppStrings.notificationEnable, isOn: Binding(
+                get: { notificationScheduler.isEnabled },
+                set: { newValue in
+                    Task {
+                        if newValue {
+                            let granted = await notificationScheduler.requestAuthorizationIfNeeded()
+                            notificationScheduler.isEnabled = granted
+                        } else {
+                            notificationScheduler.isEnabled = false
+                        }
+                        await notificationScheduler.refresh()
+                    }
+                }
+            ))
+
+            if notificationScheduler.isEnabled {
+                ForEach(NotificationScheduler.availableOffsets, id: \.self) { offset in
+                    Toggle(AppStrings.notificationPresetLabel(offsetDays: offset), isOn: Binding(
+                        get: { notificationScheduler.presets.contains(offset) },
+                        set: { isOn in
+                            var presets = notificationScheduler.presets
+                            if isOn {
+                                presets.append(offset)
+                            } else {
+                                presets.removeAll { $0 == offset }
+                            }
+                            notificationScheduler.presets = presets
+                            Task { await notificationScheduler.refresh() }
+                        }
+                    ))
+                }
+
+                Text(AppStrings.notificationTimeNote)
+                    .font(.caption)
+                    .foregroundStyle(AppColors.secondaryText)
+            }
+
+            if notificationScheduler.authorizationStatus == .denied {
+                Text(AppStrings.notificationPermissionDenied)
+                    .font(.caption)
+                    .foregroundStyle(AppColors.destructive)
+
+                Button(AppStrings.notificationOpenSettings) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            }
+        } header: {
+            Text(AppStrings.notificationSection)
         }
     }
 }

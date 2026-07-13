@@ -18,6 +18,8 @@ struct UpdateItemUseCase {
         var tags: [String]
         var purchasedAt: Date?
         var price: Double?
+        var expiresAt: Date?
+        var warrantyExpiresAt: Date?
     }
 
     func execute(item: Item, input: Input) async throws {
@@ -51,6 +53,8 @@ struct UpdateItemUseCase {
         item.tags = input.tags
         item.purchasedAt = input.purchasedAt
         item.price = input.price
+        item.expiresAt = input.expiresAt
+        item.warrantyExpiresAt = input.warrantyExpiresAt
         item.updatedAt = .now
         item.needsSync = true
 

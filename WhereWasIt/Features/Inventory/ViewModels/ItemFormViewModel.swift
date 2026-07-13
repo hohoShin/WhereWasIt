@@ -22,6 +22,10 @@ final class ItemFormViewModel {
     var hasPurchaseDate: Bool = false
     var purchasedAt: Date = .now
     var priceText: String = ""
+    var hasExpiresAt: Bool = false
+    var expiresAt: Date = .now
+    var hasWarrantyExpiresAt: Bool = false
+    var warrantyExpiresAt: Date = .now
 
     // 사진 상태
     var photoData: Data?            // 새로 선택한 사진
@@ -57,6 +61,14 @@ final class ItemFormViewModel {
             }
             if let price = item.price {
                 priceText = String(format: "%.0f", price)
+            }
+            if let expires = item.expiresAt {
+                hasExpiresAt = true
+                expiresAt = expires
+            }
+            if let warranty = item.warrantyExpiresAt {
+                hasWarrantyExpiresAt = true
+                warrantyExpiresAt = warranty
             }
             existingPhotoPath = item.photoPath
         }
@@ -95,6 +107,8 @@ final class ItemFormViewModel {
         let tags = Validators.parseTags(tagsText)
         let price = Double(priceText.replacingOccurrences(of: ",", with: ""))
         let purchased: Date? = hasPurchaseDate ? purchasedAt : nil
+        let expires: Date? = hasExpiresAt ? expiresAt.startOfDayLocal : nil
+        let warranty: Date? = hasWarrantyExpiresAt ? warrantyExpiresAt.startOfDayLocal : nil
         let description = itemDescription.trimmingCharacters(in: .whitespacesAndNewlines)
 
         do {
@@ -109,7 +123,9 @@ final class ItemFormViewModel {
                     category: category,
                     tags: tags,
                     purchasedAt: purchased,
-                    price: price
+                    price: price,
+                    expiresAt: expires,
+                    warrantyExpiresAt: warranty
                 ))
             } else {
                 try await addItem.execute(.init(
@@ -121,7 +137,9 @@ final class ItemFormViewModel {
                     category: category,
                     tags: tags,
                     purchasedAt: purchased,
-                    price: price
+                    price: price,
+                    expiresAt: expires,
+                    warrantyExpiresAt: warranty
                 ))
             }
             return true
