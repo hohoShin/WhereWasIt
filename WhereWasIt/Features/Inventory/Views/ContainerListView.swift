@@ -3,10 +3,11 @@ import SwiftData
 
 /// 특정 위치의 수납공간 관리
 struct ContainerListView: View {
+    private let repository: InventoryRepository
     @State private var viewModel: ContainerViewModel
 
     @State private var showingAddAlert = false
-    @State private var renameTarget: Container?
+    @State private var editTarget: Container?
     @State private var nameInput = ""
 
     // 수납공간 목록/물건 갯수는 @Query로 구독해 context 저장 시 즉시 갱신되도록 한다.
@@ -18,6 +19,7 @@ struct ContainerListView: View {
     }
 
     init(repository: InventoryRepository, location: Location) {
+        self.repository = repository
         _viewModel = State(initialValue: ContainerViewModel(repository: repository, location: location))
     }
 
@@ -52,21 +54,9 @@ struct ContainerListView: View {
             Button(AppStrings.add) { viewModel.add(name: nameInput) }
             Button(AppStrings.cancel, role: .cancel) {}
         }
-        // 이름 수정
-        .alert(
-            AppStrings.edit,
-            isPresented: Binding(
-                get: { renameTarget != nil },
-                set: { if !$0 { renameTarget = nil } }
-            )
-        ) {
-            TextField(AppStrings.containerNamePlaceholder, text: $nameInput)
-            Button(AppStrings.save) {
-                if let renameTarget {
-                    viewModel.rename(renameTarget, to: nameInput)
-                }
-            }
-            Button(AppStrings.cancel, role: .cancel) {}
+        // 수정 (이름 + 위치 이동)
+        .sheet(item: $editTarget) { container in
+            ContainerEditView(repository: repository, container: container)
         }
     }
 
@@ -89,8 +79,7 @@ struct ContainerListView: View {
                         Label(AppStrings.delete, systemImage: "trash")
                     }
                     Button {
-                        nameInput = container.name
-                        renameTarget = container
+                        editTarget = container
                     } label: {
                         Label(AppStrings.edit, systemImage: "pencil")
                     }

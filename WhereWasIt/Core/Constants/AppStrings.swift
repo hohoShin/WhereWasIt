@@ -60,6 +60,7 @@ enum AppStrings {
     static let editLocation = "위치 수정"
     static let locationName = "위치 이름"
     static let newContainer = "수납공간 추가"
+    static let editContainer = "수납공간 수정"
     static let locationNamePlaceholder = "예: 거실, 안방, 주방"
     static let containerNamePlaceholder = "예: TV장 서랍1, 침대 밑 박스"
     static let none = "없음"

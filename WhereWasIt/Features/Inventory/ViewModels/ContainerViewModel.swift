@@ -40,22 +40,6 @@ final class ContainerViewModel {
         }
     }
 
-    func rename(_ container: Container, to name: String) {
-        guard Validators.isValidName(name) else {
-            errorMessage = AppStrings.validationNameRequired
-            return
-        }
-        container.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        container.updatedAt = .now
-        container.needsSync = true
-        do {
-            try repository.saveChanges()
-            load()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
     func delete(_ container: Container) {
         do {
             try repository.deleteContainer(container)
