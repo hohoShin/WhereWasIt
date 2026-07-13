@@ -26,6 +26,7 @@ final class ItemFormViewModel {
     var expiresAt: Date = .now
     var hasWarrantyExpiresAt: Bool = false
     var warrantyExpiresAt: Date = .now
+    var barcode: String?
 
     // 사진 상태
     var photoData: Data?            // 새로 선택한 사진
@@ -42,7 +43,7 @@ final class ItemFormViewModel {
         Validators.isValidName(name) && selectedLocation != nil
     }
 
-    init(repository: InventoryRepository, item: Item? = nil) {
+    init(repository: InventoryRepository, item: Item? = nil, initialBarcode: String? = nil) {
         self.repository = repository
         self.addItem = AddItemUseCase(repository: repository)
         self.updateItem = UpdateItemUseCase(repository: repository)
@@ -70,7 +71,10 @@ final class ItemFormViewModel {
                 hasWarrantyExpiresAt = true
                 warrantyExpiresAt = warranty
             }
+            barcode = item.barcode
             existingPhotoPath = item.photoPath
+        } else {
+            barcode = initialBarcode
         }
     }
 
@@ -110,6 +114,8 @@ final class ItemFormViewModel {
         let expires: Date? = hasExpiresAt ? expiresAt.startOfDayLocal : nil
         let warranty: Date? = hasWarrantyExpiresAt ? warrantyExpiresAt.startOfDayLocal : nil
         let description = itemDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedBarcode = barcode?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let barcodeValue: String? = (trimmedBarcode?.isEmpty ?? true) ? nil : trimmedBarcode
 
         do {
             if let editingItem {
@@ -125,7 +131,8 @@ final class ItemFormViewModel {
                     purchasedAt: purchased,
                     price: price,
                     expiresAt: expires,
-                    warrantyExpiresAt: warranty
+                    warrantyExpiresAt: warranty,
+                    barcode: barcodeValue
                 ))
             } else {
                 try await addItem.execute(.init(
@@ -139,7 +146,8 @@ final class ItemFormViewModel {
                     purchasedAt: purchased,
                     price: price,
                     expiresAt: expires,
-                    warrantyExpiresAt: warranty
+                    warrantyExpiresAt: warranty,
+                    barcode: barcodeValue
                 ))
             }
             return true

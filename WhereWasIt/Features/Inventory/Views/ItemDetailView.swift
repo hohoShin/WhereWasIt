@@ -114,6 +114,9 @@ struct ItemDetailView: View {
                     value: price.formatted(.currency(code: "KRW"))
                 )
             }
+            if let barcode = item.barcode, !barcode.isEmpty {
+                barcodeRow(value: barcode)
+            }
             infoRow(
                 label: "등록일",
                 value: item.createdAt.koreanDate
@@ -130,6 +133,17 @@ struct ItemDetailView: View {
                 .foregroundStyle(AppColors.secondaryText)
             Text(value)
                 .font(.body)
+        }
+    }
+
+    /// 바코드 표시 — 원문 문자열을 고정폭 글꼴로 표기
+    private func barcodeRow(value: String) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text(AppStrings.barcodeSection)
+                .font(.caption)
+                .foregroundStyle(AppColors.secondaryText)
+            Text(value)
+                .font(.system(.body, design: .monospaced))
         }
     }
 

@@ -29,6 +29,7 @@ struct AddItemUseCase {
         var price: Double?
         var expiresAt: Date?
         var warrantyExpiresAt: Date?
+        var barcode: String?
     }
 
     @discardableResult
@@ -56,7 +57,8 @@ struct AddItemUseCase {
             purchasedAt: input.purchasedAt,
             price: input.price,
             expiresAt: input.expiresAt,
-            warrantyExpiresAt: input.warrantyExpiresAt
+            warrantyExpiresAt: input.warrantyExpiresAt,
+            barcode: input.barcode
         )
         do {
             try repository.addItem(item)

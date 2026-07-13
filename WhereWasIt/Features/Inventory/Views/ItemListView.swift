@@ -6,6 +6,15 @@ struct ItemListView: View {
     private let repository: InventoryRepository
     @State private var viewModel: ItemListViewModel
     @State private var showingAddSheet = false
+    @State private var navigationPath = NavigationPath()
+
+    // 바코드로 찾기
+    @State private var showingBarcodeScanner = false
+    @State private var barcodeMatches: [Item] = []
+    @State private var showingBarcodeMatchList = false
+    @State private var showingNoMatchAlert = false
+    @State private var scannedBarcodeForNewItem: String?
+    @State private var showingCreateFromBarcode = false
 
     // 목록/위치는 @Query로 구독 — context 저장 시 즉시 갱신되고, 탭 간 변경도 라이브로 반영된다.
     @Query(sort: [SortDescriptor(\Item.createdAt, order: .reverse)]) private var allItems: [Item]
@@ -27,7 +36,7 @@ struct ItemListView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             VStack(spacing: 0) {
                 LocationChipList(
                     locations: allLocations,
@@ -53,6 +62,14 @@ struct ItemListView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        showingBarcodeScanner = true
+                    } label: {
+                        Image(systemName: "barcode.viewfinder")
+                    }
+                    .accessibilityLabel(AppStrings.barcodeFindButton)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         showingAddSheet = true
                     } label: {
                         Image(systemName: "plus")
@@ -66,6 +83,26 @@ struct ItemListView: View {
             .sheet(isPresented: $showingAddSheet) {
                 ItemEditView(repository: repository)
             }
+            .sheet(isPresented: $showingBarcodeScanner) {
+                BarcodeScanSheet(onScan: handleBarcodeScan)
+            }
+            .sheet(isPresented: $showingBarcodeMatchList) {
+                barcodeMatchList
+            }
+            .sheet(isPresented: $showingCreateFromBarcode) {
+                ItemEditView(repository: repository, initialBarcode: scannedBarcodeForNewItem)
+            }
+            .alert(
+                AppStrings.barcodeNoMatchTitle,
+                isPresented: $showingNoMatchAlert
+            ) {
+                Button(AppStrings.barcodeRegisterNewItem) {
+                    showingCreateFromBarcode = true
+                }
+                Button(AppStrings.cancel, role: .cancel) {
+                    scannedBarcodeForNewItem = nil
+                }
+            }
             .alert(
                 viewModel.errorMessage ?? "",
                 isPresented: Binding(
@@ -74,6 +111,56 @@ struct ItemListView: View {
                 )
             ) {
                 Button(AppStrings.done, role: .cancel) {}
+            }
+        }
+    }
+
+    /// 스캔된 바코드 payload를 전체 물건과 대조해 1건/여러 건/0건 분기 처리
+    private func handleBarcodeScan(_ payload: String) {
+        let trimmed = payload.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        let matches = allItems.filter { item in
+            guard let barcode = item.barcode else { return false }
+            return barcode.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed
+        }
+
+        switch matches.count {
+        case 0:
+            scannedBarcodeForNewItem = trimmed
+            showingNoMatchAlert = true
+        case 1:
+            navigationPath.append(matches[0])
+        default:
+            barcodeMatches = matches
+            showingBarcodeMatchList = true
+        }
+    }
+
+    /// 바코드 일치 항목이 여러 개일 때 선택 목록
+    private var barcodeMatchList: some View {
+        NavigationStack {
+            List(barcodeMatches) { item in
+                Button {
+                    showingBarcodeMatchList = false
+                    navigationPath.append(item)
+                } label: {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                        Text(item.name)
+                            .font(.body)
+                            .foregroundStyle(.primary)
+                        Text(item.locationPath)
+                            .font(.caption)
+                            .foregroundStyle(AppColors.secondaryText)
+                    }
+                }
+            }
+            .navigationTitle(AppStrings.barcodeMatchListTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(AppStrings.cancel) { showingBarcodeMatchList = false }
+                }
             }
         }
     }

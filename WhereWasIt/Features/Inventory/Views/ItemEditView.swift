@@ -6,9 +6,15 @@ struct ItemEditView: View {
     var onSaved: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
+    @State private var showingBarcodeScanner = false
 
-    init(repository: InventoryRepository, item: Item? = nil, onSaved: @escaping () -> Void = {}) {
-        _viewModel = State(initialValue: ItemFormViewModel(repository: repository, item: item))
+    init(
+        repository: InventoryRepository,
+        item: Item? = nil,
+        initialBarcode: String? = nil,
+        onSaved: @escaping () -> Void = {}
+    ) {
+        _viewModel = State(initialValue: ItemFormViewModel(repository: repository, item: item, initialBarcode: initialBarcode))
         self.onSaved = onSaved
     }
 
@@ -92,6 +98,37 @@ struct ItemEditView: View {
                         )
                     }
                 }
+
+                Section(AppStrings.barcodeSection) {
+                    HStack {
+                        TextField(
+                            AppStrings.barcodeManualPlaceholder,
+                            text: Binding(
+                                get: { viewModel.barcode ?? "" },
+                                set: { viewModel.barcode = $0 }
+                            )
+                        )
+                        .font(.system(.body, design: .monospaced))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+
+                        if let barcode = viewModel.barcode, !barcode.isEmpty {
+                            Button {
+                                viewModel.barcode = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(AppColors.secondaryText)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Button {
+                        showingBarcodeScanner = true
+                    } label: {
+                        Label(AppStrings.barcodeScanButton, systemImage: "barcode.viewfinder")
+                    }
+                }
             }
             .navigationTitle(viewModel.isEditMode ? AppStrings.editItem : AppStrings.newItem)
             .navigationBarTitleDisplayMode(.inline)
@@ -114,6 +151,11 @@ struct ItemEditView: View {
             .onAppear { viewModel.load() }
             .onChange(of: viewModel.selectedLocation) { _, _ in
                 viewModel.reloadContainers()
+            }
+            .sheet(isPresented: $showingBarcodeScanner) {
+                BarcodeScanSheet { payload in
+                    viewModel.barcode = payload
+                }
             }
             .alert(
                 viewModel.errorMessage ?? "",

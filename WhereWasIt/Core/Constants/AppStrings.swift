@@ -139,4 +139,16 @@ enum AppStrings {
     static let exportJSON = "JSON으로 내보내기"
     static let exportEmptyNote = "내보낼 데이터가 없어요."
     static let exportFailed = "내보내기에 실패했어요. 다시 시도해 주세요."
+
+    // MARK: - 바코드
+    static let barcodeSection = "바코드"
+    static let barcodeScanButton = "스캔"
+    static let barcodeFindButton = "바코드로 찾기"
+    static let barcodeScanTitle = "바코드 스캔"
+    static let barcodeManualPlaceholder = "바코드 번호 직접 입력"
+    static let barcodeManualConfirm = "확인"
+    static let barcodeScannerUnavailable = "이 기기에서는 바코드 스캔을 사용할 수 없어요.\n(시뮬레이터이거나 지원하지 않는 기기예요)\n바코드 번호를 직접 입력해 주세요."
+    static let barcodeMatchListTitle = "일치하는 물건"
+    static let barcodeNoMatchTitle = "등록된 물건이 없어요"
+    static let barcodeRegisterNewItem = "이 바코드로 새 물건 등록"
 }
