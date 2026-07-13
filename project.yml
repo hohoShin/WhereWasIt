@@ -17,6 +17,15 @@ targets:
     platform: iOS
     sources:
       - WhereWasIt
+    # 런치 스크린: LaunchImage imageset을 표시 (레거시 .launchimage는 iOS 14+에서 미지원)
+    info:
+      path: WhereWasIt/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIImageName: LaunchImage
+          UIImageRespectsSafeAreaInsets: false
     dependencies:
       - package: Supabase
         product: Supabase
@@ -30,6 +39,5 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: WhereWasIt
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "물건 사진을 등록하기 위해 사진 보관함 접근 권한이 필요합니다."
         INFOPLIST_KEY_NSCameraUsageDescription: "물건 사진을 촬영하기 위해 카메라 접근 권한이 필요합니다."
-        INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"
