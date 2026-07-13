@@ -7,10 +7,16 @@ struct SettingsView: View {
     let authService: AuthService
     let syncEngine: SyncEngine
     let notificationScheduler: NotificationScheduler
+    let repository: InventoryRepository
 
     @State private var email = ""
     @State private var password = ""
     @State private var showingGuide = false
+    @State private var shareURL: URL?
+    @State private var isShowingShareSheet = false
+    @State private var exportErrorMessage: String?
+
+    private var exporter: InventoryExporter { InventoryExporter(repository: repository) }
 
     var body: some View {
         NavigationStack {
@@ -30,6 +36,8 @@ struct SettingsView: View {
 
                 notificationSection
 
+                dataSection
+
                 Section(AppStrings.helpSection) {
                     Button(AppStrings.howToUse) { showingGuide = true }
                 }
@@ -37,6 +45,11 @@ struct SettingsView: View {
             .navigationTitle(AppStrings.tabSettings)
             .sheet(isPresented: $showingGuide) {
                 OnboardingView()
+            }
+            .sheet(isPresented: $isShowingShareSheet) {
+                if let shareURL {
+                    ShareSheet(activityItems: [shareURL])
+                }
             }
             .onAppear {
                 Task { await notificationScheduler.refreshAuthorizationStatus() }
@@ -46,6 +59,15 @@ struct SettingsView: View {
                 isPresented: Binding(
                     get: { authService.errorMessage != nil },
                     set: { if !$0 { authService.errorMessage = nil } }
+                )
+            ) {
+                Button(AppStrings.done, role: .cancel) {}
+            }
+            .alert(
+                AppStrings.exportFailed,
+                isPresented: Binding(
+                    get: { exportErrorMessage != nil },
+                    set: { if !$0 { exportErrorMessage = nil } }
                 )
             ) {
                 Button(AppStrings.done, role: .cancel) {}
@@ -227,4 +249,48 @@ struct SettingsView: View {
             Text(AppStrings.notificationSection)
         }
     }
+
+    /// CSV/JSON 내보내기 — 인증 상태와 무관하게 항상 표시
+    private var dataSection: some View {
+        Section {
+            Button(AppStrings.exportCSV) {
+                exportAndShare(exporter.exportCSV)
+            }
+            .disabled(exporter.isEmpty)
+
+            Button(AppStrings.exportJSON) {
+                exportAndShare(exporter.exportJSON)
+            }
+            .disabled(exporter.isEmpty)
+
+            if exporter.isEmpty {
+                Text(AppStrings.exportEmptyNote)
+                    .font(.caption)
+                    .foregroundStyle(AppColors.secondaryText)
+            }
+        } header: {
+            Text(AppStrings.dataSection)
+        }
+    }
+
+    /// 내보내기 파일 생성 후 공유 시트 표시, 실패 시 알림
+    private func exportAndShare(_ makeURL: () throws -> URL) {
+        do {
+            shareURL = try makeURL()
+            isShowingShareSheet = true
+        } catch {
+            exportErrorMessage = AppStrings.exportFailed
+        }
+    }
+}
+
+/// UIActivityViewController를 감싸는 공유 시트 — 온디맨드로 생성한 파일 URL 공유용
+private struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

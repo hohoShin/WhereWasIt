@@ -25,7 +25,8 @@ struct InventoryHomeView: View {
             SettingsView(
                 authService: authService,
                 syncEngine: syncEngine,
-                notificationScheduler: notificationScheduler
+                notificationScheduler: notificationScheduler,
+                repository: repository
             )
                 .tabItem {
                     Label(AppStrings.tabSettings, systemImage: "gearshape.fill")

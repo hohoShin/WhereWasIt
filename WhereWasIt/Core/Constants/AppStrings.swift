@@ -132,4 +132,11 @@ enum AppStrings {
             ? "[\(name)] 보증기한이 오늘까지예요"
             : "[\(name)] 보증기한이 \(daysLeft)일 남았어요"
     }
+
+    // MARK: - 내보내기
+    static let dataSection = "데이터"
+    static let exportCSV = "CSV로 내보내기"
+    static let exportJSON = "JSON으로 내보내기"
+    static let exportEmptyNote = "내보낼 데이터가 없어요."
+    static let exportFailed = "내보내기에 실패했어요. 다시 시도해 주세요."
 }
