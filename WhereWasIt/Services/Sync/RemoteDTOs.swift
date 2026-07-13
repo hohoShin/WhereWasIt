@@ -88,9 +88,12 @@ struct RemoteItem: Codable {
     var createdAt: Date
     var updatedAt: Date
     var deletedAt: Date?
+    var expiresAt: Date?
+    var warrantyExpiresAt: Date?
+    var barcode: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, category, tags, price
+        case id, name, category, tags, price, barcode
         case locationID = "location_id"
         case containerID = "container_id"
         case itemDescription = "item_description"
@@ -99,6 +102,8 @@ struct RemoteItem: Codable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case deletedAt = "deleted_at"
+        case expiresAt = "expires_at"
+        case warrantyExpiresAt = "warranty_expires_at"
     }
 
     init(from item: Item) {
@@ -115,6 +120,9 @@ struct RemoteItem: Codable {
         createdAt = item.createdAt
         updatedAt = item.updatedAt
         deletedAt = nil
+        expiresAt = item.expiresAt
+        warrantyExpiresAt = item.warrantyExpiresAt
+        barcode = item.barcode
     }
 
     func encode(to encoder: Encoder) throws {
@@ -132,6 +140,9 @@ struct RemoteItem: Codable {
         try encodeNullable(category, forKey: .category, in: &container)
         try encodeNullable(purchasedAt, forKey: .purchasedAt, in: &container)
         try encodeNullable(price, forKey: .price, in: &container)
+        try encodeNullable(expiresAt, forKey: .expiresAt, in: &container)
+        try encodeNullable(warrantyExpiresAt, forKey: .warrantyExpiresAt, in: &container)
+        try encodeNullable(barcode, forKey: .barcode, in: &container)
         try container.encodeIfPresent(deletedAt, forKey: .deletedAt)
     }
 }

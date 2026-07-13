@@ -319,6 +319,9 @@ final class SyncEngine {
         item.tags = row.tags
         item.purchasedAt = row.purchasedAt
         item.price = row.price
+        item.expiresAt = row.expiresAt
+        item.warrantyExpiresAt = row.warrantyExpiresAt
+        item.barcode = row.barcode
         item.location = location
         item.container = container
         item.updatedAt = row.updatedAt

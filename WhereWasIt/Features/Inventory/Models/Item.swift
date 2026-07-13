@@ -17,6 +17,11 @@ final class Item {
     var updatedAt: Date = Date.now
     var needsSync: Bool = true
 
+    // v1.1 — 기본값이 있어 lightweight migration으로 추가됨
+    var expiresAt: Date?          // 유통기한 (자정 정규화된 날짜)
+    var warrantyExpiresAt: Date?  // 보증기한
+    var barcode: String?          // 바코드 값 (EAN-13 등 원문 문자열)
+
     var location: Location?
     var container: Container?
 
@@ -29,7 +34,10 @@ final class Item {
         category: String? = nil,
         tags: [String] = [],
         purchasedAt: Date? = nil,
-        price: Double? = nil
+        price: Double? = nil,
+        expiresAt: Date? = nil,
+        warrantyExpiresAt: Date? = nil,
+        barcode: String? = nil
     ) {
         self.id = UUID()
         self.name = name
@@ -44,6 +52,9 @@ final class Item {
         self.createdAt = .now
         self.updatedAt = .now
         self.needsSync = true
+        self.expiresAt = expiresAt
+        self.warrantyExpiresAt = warrantyExpiresAt
+        self.barcode = barcode
     }
 }
 

@@ -13,4 +13,9 @@ extension Date {
     var koreanDateTime: String {
         formatted(Date.FormatStyle(date: .long, time: .shortened, locale: Self.koreanLocale))
     }
+
+    /// 기기 로컬 캘린더 기준 자정 — 유통기한·보증기한은 이 값으로 정규화해 저장
+    var startOfDayLocal: Date {
+        Calendar.current.startOfDay(for: self)
+    }
 }
