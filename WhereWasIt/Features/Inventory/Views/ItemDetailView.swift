@@ -99,7 +99,7 @@ struct ItemDetailView: View {
             if let purchasedAt = item.purchasedAt {
                 infoRow(
                     label: AppStrings.itemPurchasedAt,
-                    value: purchasedAt.formatted(date: .abbreviated, time: .omitted)
+                    value: purchasedAt.koreanDate
                 )
             }
             if let price = item.price {
@@ -110,7 +110,7 @@ struct ItemDetailView: View {
             }
             infoRow(
                 label: "등록일",
-                value: item.createdAt.formatted(date: .abbreviated, time: .omitted)
+                value: item.createdAt.koreanDate
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)

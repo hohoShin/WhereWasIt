@@ -129,7 +129,7 @@ struct SettingsView: View {
         Section(AppStrings.syncSection) {
             LabeledContent(AppStrings.lastSynced) {
                 if let lastSyncedAt = syncEngine.lastSyncedAt {
-                    Text(lastSyncedAt.formatted(date: .abbreviated, time: .shortened))
+                    Text(lastSyncedAt.koreanDateTime)
                 } else {
                     Text(AppStrings.lastSyncedNever)
                 }

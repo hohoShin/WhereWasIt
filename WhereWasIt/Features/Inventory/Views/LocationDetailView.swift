@@ -21,7 +21,7 @@ struct LocationDetailView: View {
                 infoRow(label: AppStrings.locationName, value: location.name)
                 infoRow(
                     label: "등록일",
-                    value: location.createdAt.formatted(date: .abbreviated, time: .omitted)
+                    value: location.createdAt.koreanDate
                 )
                 infoRow(label: AppStrings.container, value: "\(location.containers.count)")
                 infoRow(label: AppStrings.tabItems, value: "\(location.items.count)")

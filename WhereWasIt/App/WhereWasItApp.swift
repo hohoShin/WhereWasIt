@@ -32,6 +32,8 @@ struct WhereWasItApp: App {
                 authService: authService,
                 syncEngine: syncEngine
             )
+            // DatePicker 등 SwiftUI 내장 컨트롤도 기기 언어와 무관하게 한국어로 표기
+            .environment(\.locale, Locale(identifier: "ko_KR"))
         }
         .modelContainer(persistence.container)
         .onChange(of: scenePhase) { _, phase in
