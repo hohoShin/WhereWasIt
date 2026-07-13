@@ -19,3 +19,9 @@ WhereWasIt/Resources/SupabaseConfig.plist
 
 # OMC
 .omc/
+
+# JetBrains IDE
+.idea/
+
+# XcodeGen이 project.yml에서 생성 (xcodeproj와 동일하게 재생성됨)
+WhereWasIt/Info.plist
