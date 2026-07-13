@@ -6,6 +6,9 @@ struct InventoryHomeView: View {
     let authService: AuthService
     let syncEngine: SyncEngine
 
+    /// 첫 실행 시에만 온보딩 가이드 표시 (닫으면 true로 고정)
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+
     var body: some View {
         TabView {
             ItemListView(repository: repository)
@@ -24,6 +27,14 @@ struct InventoryHomeView: View {
                 }
         }
         .tint(AppColors.accent)
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { !hasSeenOnboarding },
+                set: { hasSeenOnboarding = !$0 }
+            )
+        ) {
+            OnboardingView()
+        }
     }
 }
 

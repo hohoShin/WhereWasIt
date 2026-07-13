@@ -65,6 +65,13 @@ enum AppStrings {
     static let containerNamePlaceholder = "예: TV장 서랍1, 침대 밑 박스"
     static let none = "없음"
 
+    // 온보딩 / 도움말
+    static let onboardingSkip = "건너뛰기"
+    static let onboardingNext = "다음"
+    static let onboardingStart = "시작하기"
+    static let helpSection = "도움말"
+    static let howToUse = "사용법 보기"
+
     // 필터 / 정렬
     static let filter = "필터"
     static let sortRecent = "최근 추가 순"

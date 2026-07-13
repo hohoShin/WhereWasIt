@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     @State private var email = ""
     @State private var password = ""
+    @State private var showingGuide = false
 
     var body: some View {
         NavigationStack {
@@ -24,8 +25,15 @@ struct SettingsView: View {
                     accountSection
                     syncSection
                 }
+
+                Section(AppStrings.helpSection) {
+                    Button(AppStrings.howToUse) { showingGuide = true }
+                }
             }
             .navigationTitle(AppStrings.tabSettings)
+            .sheet(isPresented: $showingGuide) {
+                OnboardingView()
+            }
             .alert(
                 authService.errorMessage ?? "",
                 isPresented: Binding(
