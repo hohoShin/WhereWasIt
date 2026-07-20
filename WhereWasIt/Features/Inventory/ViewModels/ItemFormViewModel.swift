@@ -87,6 +87,19 @@ final class ItemFormViewModel {
         }
     }
 
+    /// OCR로 인식한 텍스트를 비어있는 필드에만 채운다 (이미 입력된 값은 덮어쓰지 않음)
+    func applyRecognized(name: String?, description: String?, price: Double?) {
+        if self.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let name {
+            self.name = name
+        }
+        if itemDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let description {
+            itemDescription = description
+        }
+        if priceText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let price {
+            priceText = String(format: "%.0f", price)
+        }
+    }
+
     /// 위치 변경 시 해당 위치의 수납공간 목록 갱신
     func reloadContainers() {
         do {

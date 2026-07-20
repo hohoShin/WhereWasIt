@@ -37,8 +37,8 @@ targets:
         # xcodegen generate 시 서명 팀이 초기화되지 않도록 고정
         DEVELOPMENT_TEAM: UHHJXY5SZS
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: 1.1.0
-        CURRENT_PROJECT_VERSION: 2
+        MARKETING_VERSION: 1.1.1
+        CURRENT_PROJECT_VERSION: 3
         SWIFT_VERSION: 5.9
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_CFBundleDisplayName: WhereWasIt

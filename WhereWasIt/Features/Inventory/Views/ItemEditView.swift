@@ -7,6 +7,20 @@ struct ItemEditView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var showingBarcodeScanner = false
+    @State private var showingTextRecognition = false
+
+    /// 폼에 첨부된 현재 사진 — OCR 소스로 우선 사용 (새로 선택한 사진 > 기존 저장 사진)
+    private var currentPhotoImage: UIImage? {
+        if let photoData = viewModel.photoData, let image = UIImage(data: photoData) {
+            return image
+        }
+        if !viewModel.removeExistingPhoto,
+           let existingPhotoPath = viewModel.existingPhotoPath,
+           let image = PhotoFileStore.loadImage(relativePath: existingPhotoPath) {
+            return image
+        }
+        return nil
+    }
 
     init(
         repository: InventoryRepository,
@@ -29,6 +43,12 @@ struct ItemEditView: View {
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+
+                    Button {
+                        showingTextRecognition = true
+                    } label: {
+                        Label(AppStrings.ocrButton, systemImage: "text.viewfinder")
+                    }
                 }
 
                 Section {
@@ -155,6 +175,11 @@ struct ItemEditView: View {
             .sheet(isPresented: $showingBarcodeScanner) {
                 BarcodeScanSheet { payload in
                     viewModel.barcode = payload
+                }
+            }
+            .sheet(isPresented: $showingTextRecognition) {
+                TextRecognitionSheet(sourceImage: currentPhotoImage) { name, description, price in
+                    viewModel.applyRecognized(name: name, description: description, price: price)
                 }
             }
             .alert(

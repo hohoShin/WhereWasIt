@@ -8,4 +8,5 @@ enum AppLogger {
     static let photo = Logger(subsystem: "com.whshin.wherewasit", category: "photo")
     static let sync = Logger(subsystem: "com.whshin.wherewasit", category: "sync")
     static let notifications = Logger(subsystem: "com.whshin.wherewasit", category: "notifications")
+    static let ocr = Logger(subsystem: "com.whshin.wherewasit", category: "ocr")
 }

@@ -151,4 +151,20 @@ enum AppStrings {
     static let barcodeMatchListTitle = "일치하는 물건"
     static let barcodeNoMatchTitle = "등록된 물건이 없어요"
     static let barcodeRegisterNewItem = "이 바코드로 새 물건 등록"
+
+    // MARK: - OCR
+    static let ocrButton = "사진에서 텍스트 인식"
+    static let ocrTitle = "텍스트 인식"
+    static let ocrPickPhotoPrompt = "인식할 사진을 선택해 주세요"
+    static let ocrPickPhotoButton = "사진 선택"
+    static let ocrRecognizing = "텍스트를 인식하고 있어요..."
+    static let ocrEmptyTitle = "인식된 텍스트가 없어요"
+    static let ocrEmptyMessage = "글자가 선명하게 보이도록 밝은 곳에서 가까이 촬영한 사진을 사용해 보세요."
+    static let ocrErrorTitle = "텍스트 인식에 실패했어요"
+    static let ocrRetry = "다시 시도"
+    static let ocrAssignName = "이름으로"
+    static let ocrAssignDescription = "설명에 추가"
+    static let ocrAssignPrice = "가격으로"
+    static let ocrApply = "적용"
+    static let ocrPriceCandidateBadge = "가격"
 }
