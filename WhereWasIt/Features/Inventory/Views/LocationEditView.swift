@@ -53,6 +53,9 @@ struct LocationEditView: View {
             return
         }
         location.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        // 동기화 push 대상으로 표시 — 누락 시 로컬만 바뀌고 원격에 반영되지 않음
+        location.updatedAt = .now
+        location.needsSync = true
         do {
             try repository.saveChanges()
             onSaved()
