@@ -91,18 +91,35 @@ extension TextRecognitionViewModel.Assignment: Equatable {}
 /// 사진(또는 새로 선택한 사진)에서 텍스트를 인식해 이름/설명/가격 필드에 프리필하는 시트.
 /// 여기서 사용하는 이미지는 인식 전용이며 저장하지 않는다 (물건 사진과 무관).
 struct TextRecognitionSheet: View {
+    /// 인식 소스 — 폼에 첨부된 사진 / 카메라 촬영 / 보관함 선택
+    enum Source {
+        case image(UIImage)
+        case camera
+        case library
+    }
+
     var onApply: (_ name: String?, _ description: String?, _ price: Double?) -> Void
+
+    private let initialSource: Source
 
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: TextRecognitionViewModel
     @State private var selectedPhoto: PhotosPickerItem?
+    @State private var showingCamera = false
+    @State private var showingLibrary = false
+    @State private var didAutoPresent = false
 
     init(
-        sourceImage: UIImage?,
+        source: Source,
         onApply: @escaping (_ name: String?, _ description: String?, _ price: Double?) -> Void
     ) {
         self.onApply = onApply
-        _viewModel = State(initialValue: TextRecognitionViewModel(sourceImage: sourceImage))
+        self.initialSource = source
+        if case .image(let image) = source {
+            _viewModel = State(initialValue: TextRecognitionViewModel(sourceImage: image))
+        } else {
+            _viewModel = State(initialValue: TextRecognitionViewModel(sourceImage: nil))
+        }
     }
 
     var body: some View {
@@ -124,7 +141,40 @@ struct TextRecognitionSheet: View {
                     }
                 }
                 .task {
-                    if viewModel.phase == .recognizing && viewModel.lines.isEmpty {
+                    switch initialSource {
+                    case .image:
+                        if viewModel.phase == .recognizing && viewModel.lines.isEmpty {
+                            await viewModel.recognize()
+                        }
+                    case .camera:
+                        // 카메라/보관함 소스는 시트가 뜨자마자 해당 선택 UI를 바로 띄운다
+                        if !didAutoPresent {
+                            didAutoPresent = true
+                            showingCamera = true
+                        }
+                    case .library:
+                        if !didAutoPresent {
+                            didAutoPresent = true
+                            showingLibrary = true
+                        }
+                    }
+                }
+                .photosPicker(isPresented: $showingLibrary, selection: $selectedPhoto, matching: .images)
+                .fullScreenCover(isPresented: $showingCamera) {
+                    CameraPicker { data in
+                        guard let image = UIImage(data: data) else { return }
+                        viewModel.setSourceImage(image)
+                        Task { await viewModel.recognize() }
+                    }
+                    .ignoresSafeArea()
+                }
+                .onChange(of: selectedPhoto) { _, newValue in
+                    guard let newValue else { return }
+                    selectedPhoto = nil
+                    Task {
+                        guard let data = try? await newValue.loadTransferable(type: Data.self),
+                              let image = UIImage(data: data) else { return }
+                        viewModel.setSourceImage(image)
                         await viewModel.recognize()
                     }
                 }
@@ -166,23 +216,32 @@ struct TextRecognitionSheet: View {
                 .foregroundStyle(AppColors.secondaryText)
                 .multilineTextAlignment(.center)
 
-            PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                Label(AppStrings.ocrPickPhotoButton, systemImage: "photo.on.rectangle")
+            if CameraPicker.isAvailable {
+                Button {
+                    showingCamera = true
+                } label: {
+                    Label(AppStrings.ocrSourceCamera, systemImage: "camera")
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    showingLibrary = true
+                } label: {
+                    Label(AppStrings.ocrSourceLibrary, systemImage: "photo.on.rectangle")
+                }
+                .buttonStyle(.bordered)
+            } else {
+                Button {
+                    showingLibrary = true
+                } label: {
+                    Label(AppStrings.ocrSourceLibrary, systemImage: "photo.on.rectangle")
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
 
             Spacer()
         }
         .padding(AppSpacing.lg)
-        .onChange(of: selectedPhoto) { _, newValue in
-            guard let newValue else { return }
-            Task {
-                guard let data = try? await newValue.loadTransferable(type: Data.self),
-                      let image = UIImage(data: data) else { return }
-                viewModel.setSourceImage(image)
-                await viewModel.recognize()
-            }
-        }
     }
 
     private var recognizingView: some View {

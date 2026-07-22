@@ -8,6 +8,8 @@ struct ItemEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showingBarcodeScanner = false
     @State private var showingTextRecognition = false
+    @State private var showingOCRSourceDialog = false
+    @State private var ocrSource: TextRecognitionSheet.Source?
 
     /// 폼에 첨부된 현재 사진 — OCR 소스로 우선 사용 (새로 선택한 사진 > 기존 저장 사진)
     private var currentPhotoImage: UIImage? {
@@ -43,9 +45,13 @@ struct ItemEditView: View {
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                }
 
+                // 사진 픽커 행은 투명 배경/무여백 특수 스타일이라 같은 섹션에
+                // 일반 행을 섞으면 그룹 카드 배경이 어긋남 — 버튼은 별도 섹션으로 분리
+                Section {
                     Button {
-                        showingTextRecognition = true
+                        showingOCRSourceDialog = true
                     } label: {
                         Label(AppStrings.ocrButton, systemImage: "text.viewfinder")
                     }
@@ -177,8 +183,26 @@ struct ItemEditView: View {
                     viewModel.barcode = payload
                 }
             }
+            .confirmationDialog(AppStrings.ocrButton, isPresented: $showingOCRSourceDialog) {
+                if let image = currentPhotoImage {
+                    Button(AppStrings.ocrSourceAttachedPhoto) {
+                        ocrSource = .image(image)
+                        showingTextRecognition = true
+                    }
+                }
+                if CameraPicker.isAvailable {
+                    Button(AppStrings.ocrSourceCamera) {
+                        ocrSource = .camera
+                        showingTextRecognition = true
+                    }
+                }
+                Button(AppStrings.ocrSourceLibrary) {
+                    ocrSource = .library
+                    showingTextRecognition = true
+                }
+            }
             .sheet(isPresented: $showingTextRecognition) {
-                TextRecognitionSheet(sourceImage: currentPhotoImage) { name, description, price in
+                TextRecognitionSheet(source: ocrSource ?? .library) { name, description, price in
                     viewModel.applyRecognized(name: name, description: description, price: price)
                 }
             }
