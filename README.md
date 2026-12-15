@@ -1,5 +1,7 @@
 # WhereWasIt (어디떠라)
 
+> **상태:** 미출시 개인 프로젝트입니다. 학습과 포트폴리오 목적으로 공개합니다. 라이선스는 [MIT](LICENSE)입니다.
+
 집 안 물건 위치 기록 앱 — Home Inventory & Item Locator (iOS 17+, SwiftUI + SwiftData)
 
 전체 기획은 [wherewasit_ios_plan.md](wherewasit_ios_plan.md) 참고.
